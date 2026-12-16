@@ -230,6 +230,30 @@ func TestNewRateSeriesValidation(t *testing.T) {
 			values:  validRates,
 			wantErr: true,
 		},
+		{
+			name:    "pair_lowercase",
+			pair:    "eur/usd",
+			values:  validRates,
+			wantErr: true,
+		},
+		{
+			name:    "pair_without_slash",
+			pair:    "EURUSD",
+			values:  validRates,
+			wantErr: true,
+		},
+		{
+			name:    "pair_wrong_letter_count",
+			pair:    "EU/USD",
+			values:  validRates,
+			wantErr: true,
+		},
+		{
+			name:    "pair_with_digits",
+			pair:    "EUR/123",
+			values:  validRates,
+			wantErr: true,
+		},
 	}
 
 	for _, tc := range tests {

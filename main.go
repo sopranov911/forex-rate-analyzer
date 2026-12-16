@@ -1,14 +1,12 @@
 package main
 
 import (
-	"bytes"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/compilyator/VNTU_GoLang/labs/Lab2Data/exchange"
 	"github.com/sopranov911/forex-rate-analyzer/analyzer"
@@ -19,6 +17,13 @@ const (
 	appVersion  = "1.0.0"
 	variantInfo = "Варіант 8. Курс валютної пари (діапазон 0.500 - 2.000)"
 )
+
+// ExchangeRequest містить провалідовані параметри запуску аналізу.
+type ExchangeRequest struct {
+	Subject string
+	Count   int
+	Seed    *int64
+}
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -59,7 +64,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 func printHelp(w io.Writer) {
 	fmt.Fprintf(w, "%s — %s\n\n", appName, variantInfo)
 	fmt.Fprintln(w, "Використання:")
-	fmt.Fprintf(w, "  %s analyze --count <5..100> --subject <валютна_пара> [--seed <число>]\n", appName)
+	fmt.Fprintf(w, "  %s analyze --count <5..100> --subject <XXX/YYY> [--seed <число>]\n", appName)
 	fmt.Fprintf(w, "  %s help\n", appName)
 	fmt.Fprintf(w, "  %s version\n\n", appName)
 	fmt.Fprintln(w, "Підкоманди:")
@@ -71,38 +76,34 @@ func printHelp(w io.Writer) {
 	fmt.Fprintf(w, "  %s analyze --count 20 --subject \"EUR/USD\" --seed 42\n", appName)
 }
 
-func runAnalyze(args []string, stdout, stderr io.Writer) int {
+func printAnalyzeHelp(w io.Writer) {
+	fmt.Fprintf(w, "%s — %s\n\n", appName, variantInfo)
+	fmt.Fprintf(w, "Використання: %s analyze --count <5..100> --subject <XXX/YYY> [--seed <число>]\n\n", appName)
+	fmt.Fprintln(w, "Прапорці:")
+	fmt.Fprintln(w, "  --count int       Кількість значень для генерації (від 5 до 100, обов'язковий)")
+	fmt.Fprintln(w, "  --subject string  Валютна пара у форматі XXX/YYY, наприклад EUR/USD (обов'язковий)")
+	fmt.Fprintln(w, "  --seed int        Фіксований seed для відтворюваної генерації (необов'язковий)")
+}
+
+// validate розбирає прапорці підкоманди analyze, перевіряє їх коректність
+// та повертає готовий ExchangeRequest або помилку.
+func validate(args []string) (ExchangeRequest, error) {
 	fs := flag.NewFlagSet("analyze", flag.ContinueOnError)
-	var flagOut bytes.Buffer
-	fs.SetOutput(&flagOut)
+	fs.SetOutput(io.Discard)
 
 	count := fs.Int("count", 0, "Кількість значень для генерації (від 5 до 100, обов'язковий)")
-	subject := fs.String("subject", "", "Валютна пара, наприклад EUR/USD (до 100 символів, обов'язковий)")
+	subject := fs.String("subject", "", "Валютна пара у форматі XXX/YYY, наприклад EUR/USD (обов'язковий)")
 	seed := fs.Int64("seed", 0, "Фіксований seed для відтворюваної генерації (необов'язковий)")
 
-	fs.Usage = func() {
-		fmt.Fprintf(&flagOut, "%s — %s\n\n", appName, variantInfo)
-		fmt.Fprintf(&flagOut, "Використання: %s analyze --count <5..100> --subject <пара> [--seed <число>]\n\nПрапорці:\n", appName)
-		fs.PrintDefaults()
-	}
-
 	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprint(stdout, flagOut.String())
-			return 0
-		}
-		fmt.Fprintf(stderr, "Помилка аргументів: %s", flagOut.String())
-		return 2
+		return ExchangeRequest{}, err
 	}
 
 	if fs.NArg() > 0 {
-		fmt.Fprintf(stderr, "Помилка: виявлено зайві позиційні аргументи: %s\n", strings.Join(fs.Args(), " "))
-		return 2
+		return ExchangeRequest{}, fmt.Errorf("виявлено зайві позиційні аргументи: %s", strings.Join(fs.Args(), " "))
 	}
 
-	hasCount := false
-	hasSubject := false
-	hasSeed := false
+	var hasCount, hasSubject, hasSeed bool
 	fs.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "count":
@@ -115,43 +116,59 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	})
 
 	if !hasCount {
-		fmt.Fprintln(stderr, "Помилка: відсутній обов'язковий прапорець --count.")
-		return 2
+		return ExchangeRequest{}, errors.New("відсутній обов'язковий прапорець --count")
 	}
 	if *count < analyzer.MinSamples || *count > analyzer.MaxSamples {
-		fmt.Fprintf(stderr, "Помилка: --count має бути цілим числом від %d до %d (отримано %d).\n", analyzer.MinSamples, analyzer.MaxSamples, *count)
-		return 2
+		return ExchangeRequest{}, fmt.Errorf(
+			"--count має бути цілим числом від %d до %d (отримано %d)",
+			analyzer.MinSamples, analyzer.MaxSamples, *count,
+		)
 	}
 
 	if !hasSubject {
-		fmt.Fprintln(stderr, "Помилка: відсутній обов'язковий прапорець --subject.")
-		return 2
+		return ExchangeRequest{}, errors.New("відсутній обов'язковий прапорець --subject")
 	}
-	cleanedSubject := strings.TrimSpace(*subject)
-	if cleanedSubject == "" {
-		fmt.Fprintln(stderr, "Помилка: значення --subject не може бути порожнім.")
-		return 2
+	pair, err := analyzer.NewCurrencyPair(*subject)
+	if err != nil {
+		return ExchangeRequest{}, fmt.Errorf("некоректний --subject: %w", err)
 	}
-	if utf8.RuneCountInString(cleanedSubject) > analyzer.MaxPairLength {
-		fmt.Fprintf(stderr, "Помилка: довжина --subject не повинна перевищувати %d символів.\n", analyzer.MaxPairLength)
+
+	var seedPtr *int64
+	if hasSeed {
+		seedVal := *seed
+		seedPtr = &seedVal
+	}
+
+	return ExchangeRequest{
+		Subject: pair.String(),
+		Count:   *count,
+		Seed:    seedPtr,
+	}, nil
+}
+
+func runAnalyze(args []string, stdout, stderr io.Writer) int {
+	req, err := validate(args)
+	if err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			printAnalyzeHelp(stdout)
+			return 0
+		}
+		fmt.Fprintf(stderr, "Помилка аргументів: %v\n", err)
 		return 2
 	}
 
-	var (
-		rawRates []float64
-		err      error
-	)
-	if hasSeed {
-		rawRates, err = exchange.GenerateWithSeed(*count, cleanedSubject, *seed)
+	var rawRates []float64
+	if req.Seed != nil {
+		rawRates, err = exchange.GenerateWithSeed(req.Count, req.Subject, *req.Seed)
 	} else {
-		rawRates, err = exchange.Generate(*count, cleanedSubject)
+		rawRates, err = exchange.Generate(req.Count, req.Subject)
 	}
 	if err != nil {
 		fmt.Fprintf(stderr, "Помилка генератора: %v\n", err)
 		return 1
 	}
 
-	series, err := analyzer.NewRateSeries(cleanedSubject, rawRates)
+	series, err := analyzer.NewRateSeries(req.Subject, rawRates)
 	if err != nil {
 		fmt.Fprintf(stderr, "Помилка валідації даних: %v\n", err)
 		return 1

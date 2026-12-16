@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
-	"unicode/utf8"
+	"regexp"
 )
 
 const (
@@ -28,6 +28,8 @@ const (
 	CategoryHigh        = "високий"
 )
 
+var currencyPairPattern = regexp.MustCompile(`^[A-Z]{3}/[A-Z]{3}$`)
+
 // CurrencyPair подає валідовану назву валютної пари (наприклад, "EUR/USD").
 type CurrencyPair string
 
@@ -37,8 +39,8 @@ func NewCurrencyPair(raw string) (CurrencyPair, error) {
 	if cleaned == "" {
 		return "", errors.New("валютна пара не може бути порожньою")
 	}
-	if utf8.RuneCountInString(cleaned) > MaxPairLength {
-		return "", fmt.Errorf("довжина валютної пари перевищує %d символів", MaxPairLength)
+	if !currencyPairPattern.MatchString(cleaned) {
+		return "", errors.New("валютна пара має бути у форматі XXX/YYY з великих латинських літер (наприклад, EUR/USD)")
 	}
 	return CurrencyPair(cleaned), nil
 }
