@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strings"
 	"regexp"
+	"strings"
 )
 
 const (
@@ -250,4 +250,9 @@ func findRepeats(values []float64) []RateRepeat {
 		}
 	}
 	return repeats
+}
+
+// ClassifyRate повертає назву предметної категорії для заданого курсу.
+func ClassifyRate(rate float64) string {
+	return classifyRate(rate)
 }
