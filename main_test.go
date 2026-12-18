@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -237,7 +238,7 @@ func TestCLIFileAndPartialFailureScenarios(t *testing.T) {
 	if _, err := os.Stat(savedJSON); err != nil {
 		t.Fatalf("JSON-файл мав бути збережений: %v", err)
 	}
-	if !strings.Contains(stderr.String(), savedJSON) || !strings.Contains(stderr.String(), "уже створено") {
+	if !strings.Contains(stderr.String(), fmt.Sprintf("%q", savedJSON)) || !strings.Contains(stderr.String(), "уже створено") {
 		t.Fatalf("у stderr має бути явно повідомлено про вже створений JSON %q:\n%s", savedJSON, stderr.String())
 	}
 	if strings.Contains(stdout.String(), "HTML-звіт збережено") {
