@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Title}}</title>
   <style>
+    :root {
+      color-scheme: light;
+    }
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
       padding: 24px 16px;
@@ -14,47 +20,70 @@
       line-height: 1.5;
     }
     main {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       background: #ffffff;
       border: 1px solid #d5dde5;
-      border-top: 5px solid #0f6b78;
+      border-top: 5px solid #0b5b66;
       padding: 28px;
-    }
-    h1 {
-      margin: 4px 0 8px;
-      font-size: 1.8rem;
-    }
-    h2 {
-      margin: 24px 0 10px;
-      font-size: 1.2rem;
-      border-bottom: 1px solid #dce4ec;
-      padding-bottom: 4px;
     }
     .eyebrow {
       margin: 0;
-      color: #0f6b78;
+      color: #0b5b66;
       font-size: 0.85rem;
       font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+    h1 {
+      margin: 6px 0 12px;
+      font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      margin: 26px 0 10px;
+      font-size: 1.18rem;
+      border-bottom: 1px solid #dce4ec;
+      padding-bottom: 4px;
+    }
+    p {
+      overflow-wrap: anywhere;
     }
     .meta {
+      margin: 14px 0 0;
+      padding: 14px 16px;
       background: #f1f6f8;
       border: 1px solid #d2e0e5;
-      padding: 12px 16px;
-      margin-top: 14px;
-      font-size: 0.95rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px 18px;
+      font-size: 0.92rem;
+    }
+    .meta div {
+      min-width: 0;
+    }
+    .meta dt {
+      font-weight: 700;
+      color: #3c4d61;
+      font-size: 0.82rem;
+    }
+    .meta dd {
+      margin: 2px 0 0;
+      overflow-wrap: anywhere;
     }
     .cards {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
-      margin: 18px 0;
+      margin: 14px 0 8px;
     }
     .card {
-      background: #f7fafb;
+      background: #f5f8fa;
       border: 1px solid #d2e0e5;
-      padding: 12px;
+      padding: 12px 14px;
+      min-width: 0;
     }
     .card span {
       display: block;
@@ -64,31 +93,109 @@
     .card strong {
       display: block;
       margin-top: 4px;
-      font-size: 1.35rem;
+      font-size: 1.4rem;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .grid-two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .table-wrap {
+      overflow-x: auto;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 8px;
+      margin-top: 6px;
+    }
+    caption {
+      caption-side: top;
+      text-align: left;
+      padding-bottom: 6px;
+      font-size: 0.88rem;
+      color: #3c4d61;
     }
     th, td {
       padding: 8px 10px;
       border: 1px solid #dce4ec;
       text-align: left;
+      overflow-wrap: anywhere;
+      vertical-align: top;
     }
     th {
       background: #14243b;
       color: #ffffff;
     }
+    tbody tr:nth-child(even) {
+      background: #f9fbfc;
+    }
     .num {
       text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .zero {
+      color: #556578;
+      font-style: italic;
+    }
+    .empty-note {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      background: #f5f8fa;
+      border-left: 3px solid #0b5b66;
+      color: #3c4d61;
     }
     .notes {
-      margin-top: 24px;
+      margin-top: 26px;
       padding-top: 14px;
       border-top: 1px solid #d5dde5;
       font-size: 0.9rem;
       color: #3c4d61;
+    }
+    .notes ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .notes li {
+      margin-bottom: 4px;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 8px;
+      }
+      main {
+        padding: 16px;
+      }
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 360px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      main {
+        max-width: none;
+        border: 0;
+        padding: 0;
+      }
+      tbody tr:nth-child(even) {
+        background: transparent;
+      }
+      table {
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -97,16 +204,16 @@
     <header>
       <p class="eyebrow">{{.VariantLabel}}</p>
       <h1>{{.Title}}</h1>
-      <div class="meta">
-        <div><strong>Валютна пара (subject):</strong> {{.Subject}}</div>
-        <div><strong>Одиниця вимірювання:</strong> {{.Unit}}</div>
-        <div><strong>Ідентифікатор варіанта:</strong> {{.VariantID}}</div>
-        <div><strong>Режим поточного запуску:</strong> {{.Mode}}</div>
-        <div><strong>Походження набору:</strong> {{.Source}}</div>
-        <div><strong>Seed:</strong> {{.SeedText}}</div>
-        <div><strong>Час отримання набору:</strong> {{.AcquiredAt}}</div>
-        <div><strong>Час створення звіту:</strong> {{.GeneratedAt}}</div>
-      </div>
+      <dl class="meta">
+        <div><dt>Валютна пара (subject)</dt><dd>{{.Subject}}</dd></div>
+        <div><dt>Одиниця вимірювання</dt><dd>{{.Unit}}</dd></div>
+        <div><dt>Ідентифікатор варіанта</dt><dd>{{.VariantID}}</dd></div>
+        <div><dt>Режим поточного запуску</dt><dd>{{.Mode}}</dd></div>
+        <div><dt>Походження набору</dt><dd>{{.Source}}</dd></div>
+        <div><dt>Seed генератора</dt><dd>{{.SeedText}}</dd></div>
+        <div><dt>Час отримання набору</dt><dd>{{.AcquiredAt}}</dd></div>
+        <div><dt>Час створення звіту</dt><dd>{{.GeneratedAt}}</dd></div>
+      </dl>
     </header>
 
     <section aria-label="Основні показники">
@@ -120,73 +227,94 @@
       </div>
     </section>
 
-    <section>
-      <h2>Динаміка курсу</h2>
-      <table>
-        <thead>
-          <tr><th>Показник</th><th class="num">Кількість переходів</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Зростання</td><td class="num">{{.Trend.Increased}}</td></tr>
-          <tr><td>Спадання</td><td class="num">{{.Trend.Decreased}}</td></tr>
-          <tr><td>Без змін</td><td class="num">{{.Trend.Unchanged}}</td></tr>
-        </tbody>
-      </table>
-    </section>
+    <div class="grid-two">
+      <section>
+        <h2>Динаміка курсу</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Кількість переходів між сусідніми значеннями у вихідному порядку серії.</caption>
+            <thead>
+              <tr><th scope="col">Показник</th><th scope="col" class="num">Кількість переходів</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Зростання</td><td class="num">{{.Trend.Increased}}</td></tr>
+              <tr><td>Спадання</td><td class="num">{{.Trend.Decreased}}</td></tr>
+              <tr><td>Без змін</td><td class="num">{{.Trend.Unchanged}}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <section>
-      <h2>Розподіл за категоріями</h2>
-      <table>
-        <thead>
-          <tr><th>Категорія</th><th class="num">Кількість значень</th></tr>
-        </thead>
-        <tbody>
-          {{range .Categories}}
-          <tr><td>{{.Name}}</td><td class="num">{{.Count}}</td></tr>
-          {{end}}
-        </tbody>
-      </table>
-    </section>
+      <section>
+        <h2>Розподіл за категоріями</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Усі чотири предметні категорії у фіксованому порядку, включно з нульовими кількостями.</caption>
+            <thead>
+              <tr><th scope="col">Категорія</th><th scope="col" class="num">Кількість значень</th></tr>
+            </thead>
+            <tbody>
+              {{range .Categories}}
+              <tr{{if eq .Count 0}} class="zero"{{end}}><td>{{.Name}}</td><td class="num">{{.Count}}</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
 
     <section>
       <h2>Повтори значень</h2>
       {{if .Repeats}}
-      <table>
-        <thead>
-          <tr><th class="num">Курс</th><th class="num">Кількість появ</th></tr>
-        </thead>
-        <tbody>
-          {{range .Repeats}}
-          <tr><td class="num">{{printf "%.3f" .Rate}}</td><td class="num">{{.Count}}</td></tr>
-          {{end}}
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <caption>Значення, що зустрічаються у наборі більше одного разу, у порядку першої появи.</caption>
+          <thead>
+            <tr><th scope="col" class="num">Курс</th><th scope="col" class="num">Кількість появ</th></tr>
+          </thead>
+          <tbody>
+            {{range .Repeats}}
+            <tr><td class="num">{{printf "%.3f" .Rate}}</td><td class="num">{{.Count}}</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
       {{else}}
-      <p>Повторів немає.</p>
+      <p class="empty-note">Повторів немає: усі значення в серії унікальні.</p>
       {{end}}
     </section>
 
     <section>
       <h2>Повний набір вихідних значень</h2>
-      <table>
-        <thead>
-          <tr><th class="num">Позиція</th><th class="num">Курс</th><th>Категорія</th></tr>
-        </thead>
-        <tbody>
-          {{range .Rows}}
-          <tr>
-            <td class="num">{{.Number}}</td>
-            <td class="num">{{printf "%.3f" .Value}}</td>
-            <td>{{.Category}}</td>
-          </tr>
-          {{end}}
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <caption>Усі вихідні значення зі збереженням порядку та повторів.</caption>
+          <thead>
+            <tr><th scope="col" class="num">Позиція</th><th scope="col" class="num">Курс</th><th scope="col">Категорія</th></tr>
+          </thead>
+          <tbody>
+            {{range .Rows}}
+            <tr>
+              <td class="num">{{.Number}}</td>
+              <td class="num">{{printf "%.3f" .Value}}</td>
+              <td>{{.Category}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <footer class="notes">
-      <p><strong>Пояснення категорій:</strong> низький (&lt; 0.900), нижче паритету (0.900–0.999), вище паритету (1.000–1.199), високий (&ge; 1.200). Показники динаміки підраховують кількість переходів між сусідніми значеннями серії.</p>
-      <p><strong>Правила округлення:</strong> для відображення курси, сума, мінімум, максимум і середнє округлені до 3 знаків після крапки (як у консольному виводі). У збереженому JSON та під час обчислень первинні числа не округлюються.</p>
+      <h2>Пояснення показників і округлення</h2>
+      <ul>
+        <li><strong>Кількість, сума, мінімум, максимум, середнє:</strong> базова описова статистика всієї серії курсів; середнє обчислюється як відношення суми до кількості.</li>
+        <li><strong>Предметні категорії:</strong> низький (&lt; 0.900), нижче паритету (0.900–0.999), вище паритету (1.000–1.199), високий (&ge; 1.200).</li>
+        <li><strong>Динаміка:</strong> порівняння кожного наступного курсу з попереднім (зростання, спадання або без змін).</li>
+        <li><strong>Час і походження:</strong> час отримання набору належить первинним даним і не змінюється в режимі <code>offline</code>; час створення звіту фіксується окремо під час формування HTML. <code>Seed</code> — початкове значення генератора (для відтворення в <code>online</code>); для переаналізу в <code>offline</code> не використовується.</li>
+        <li><strong>Правило округлення:</strong> для відображення курси, сума, мінімум, максимум і середнє округлені до 3 знаків після крапки (як у консолі). У JSON і під час обчислень первинні числа не округлюються.</li>
+      </ul>
+      <p>Звіт є повністю автономним (вбудований CSS, системні шрифти, без JavaScript і зовнішніх ресурсів). Усі дані підставлено через <code>html/template</code> із контекстним екрануванням.</p>
     </footer>
   </main>
 </body>
