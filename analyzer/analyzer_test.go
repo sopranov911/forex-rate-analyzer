@@ -231,7 +231,7 @@ func TestNewRateSeriesValidation(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name:    "pair_lowercase",
+			name:    "pair_lowercase", //Перевірка формату XXX/YYY
 			pair:    "eur/usd",
 			values:  validRates,
 			wantErr: true,
